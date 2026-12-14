@@ -18,6 +18,13 @@ A native Android offline utility suite (Kotlin + Jetpack Compose) bringing <stro
   <img alt="Android 8.0+ (API 26+)" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-4D6FFF?style=for-the-badge">
   <img alt="Tools: 139" src="https://img.shields.io/badge/Tools-139%20Offline-FFD84D?style=for-the-badge&labelColor=14161A">
   <img alt="Languages: English and Hindi" src="https://img.shields.io/badge/Languages-English%20%C2%B7%20%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-215A44?style=for-the-badge">
+  <a href="https://github.com/abhayguptas/wrapkit/issues"><img alt="Good First Issues" src="https://img.shields.io/github/issues/abhayguptas/wrapkit/good%20first%20issue?style=for-the-badge&label=Good%20First%20Issues&color=FFD84D&labelColor=14161A"></a>
+</p>
+
+<p>
+  <a href="#contribute-to-wrapkit"><strong>Contribute to WrapKit</strong></a> &bull;
+  <a href="https://github.com/abhayguptas/wrapkit/issues"><strong>Open Starter Issues</strong></a> &bull;
+  <a href="CONTRIBUTING.md"><strong>Contribution Guide</strong></a>
 </p>
 
 </div>
@@ -53,6 +60,26 @@ A native Android offline utility suite (Kotlin + Jetpack Compose) bringing <stro
   jarsigner -verify -verbose -certs WrapKit-v1.1.1.aab
   aapt2 dump permissions WrapKit-v1.1.1.apk
   ```
+
+---
+
+## Contribute to WrapKit
+
+First time contributing to open source or raising your first PR? WrapKit maintains curated starter issues across two clear tracks:
+
+* **[Browse All Open Issues](https://github.com/abhayguptas/wrapkit/issues)** — pick an unassigned issue and ask to get started.
+* **[Very Easy Track (`difficulty: very easy`)](https://github.com/abhayguptas/wrapkit/labels/difficulty%3A%20very%20easy)** — docs, Hindi localization, privacy policy parity, and release notes (**any tech stack**, no Android Studio setup needed).
+* **[Easy Track (`difficulty: easy`)](https://github.com/abhayguptas/wrapkit/labels/difficulty%3A%20easy)** — scoped Kotlin, Jetpack Compose UI, accessibility, and unit test improvements (**JDK 21 + Android SDK** setup).
+* **[Contribution Guide (`CONTRIBUTING.md`)](CONTRIBUTING.md)** & **[PR Template (`.github/PULL_REQUEST_TEMPLATE.md`)](.github/PULL_REQUEST_TEMPLATE.md)** — local build/test commands, offline architecture rules, and PR structure.
+
+### Contribution Process & Rules
+1. **Comment with your proposed approach:** Before coding, comment on the issue explaining how you plan to solve it.
+2. **Wait for maintainer assignment:** Requests are reviewed before assigning an issue — avoid opening unsolicited PRs silently.
+3. **One open issue per contributor:** Hold only **one open assigned issue** at a time in this repository.
+4. **5–7 day progress cadence:** Post a short progress update or draft PR within **5–7 days** so issues stay active and fair for everyone.
+5. **Reviewed against Acceptance Criteria:** PRs are evaluated directly against the issue's stated Acceptance Criteria and must follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) (with Light + Dark screenshots for visual changes).
+
+For security disclosures see [SECURITY.md](SECURITY.md), and for community expectations see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ---
 
@@ -151,11 +178,6 @@ keyPassword=...
 In GitHub Actions (`.github/workflows/release.yml`), tag pushes matching `v*.*.*` automatically decode `WRAPKIT_KEYSTORE_BASE64`, `WRAPKIT_STORE_PASSWORD`, `WRAPKIT_KEY_ALIAS`, and `WRAPKIT_KEY_PASSWORD` from encrypted repository Secrets, verify `apksigner` / `jarsigner` + `aapt2` zero-network permissions, and attach signed `WrapKit-<tag>.apk`, `WrapKit-<tag>.aab`, and `SHA256SUMS.txt` to the GitHub Release.
 
 ---
-
-## Contributing & Community
-
-* Read [CONTRIBUTING.md](CONTRIBUTING.md) for code architecture boundaries (`:engines:pure` and `:core:i18n` purity rules, network isolation gates, `ResourcePolicy` limits) and a step-by-step guide to adding new tools or language packs.
-* Review [SECURITY.md](SECURITY.md) for private security disclosures and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 
 ## License
 
