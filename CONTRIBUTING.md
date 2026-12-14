@@ -1,16 +1,33 @@
 # Contributing to WrapKit
 
-Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, offline-first Android suite, every pull request must preserve strict architectural, security, and UI invariants.
+Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, offline-first Android suite (and a beginner-friendly open-source project), every contribution must follow the workflow, assignment, code-quality, and architectural rules below.
 
 ---
 
-## 1. Local Development Setup
+## 1. Contributor Rules & Assignment Policy
+
+1. **Ask Before You Code:**
+   * Never start working on an issue silently. Leave a brief comment on the issue explaining how you plan to approach it and wait until a maintainer assigns the issue to you.
+2. **Strictly One Issue at a Time:**
+   * You may hold **only one open assigned issue at a time** in this repository.
+   * If another open issue is currently assigned to you, finish and merge your PR (or ask a maintainer to unassign you) before asking for a new issue.
+   * Duplicate or unsolicited PRs opened for unassigned or already-assigned issues may be closed so another contributor's work is respected.
+3. **Fair Turnaround:**
+   * Please post a short progress update or draft PR within **5–7 days** of assignment. Stale claims without updates may be reassigned to keep issues moving for first-time contributors.
+4. **Code Quality & PR Format Bar:**
+   * Use the exact structure in [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md): link `Closes #<issue>`, summarize *what* changed and *why*, list the exact checks you ran, and attach **Light + Dark** screenshots for UI changes.
+   * Keep PRs **minimal, readable, and strictly scoped** to the single issue — no unrelated file edits, duplicated helper logic, unrequested dependency additions, or unreviewed AI-generated bloat.
+   * Note which issues are **Docs / i18n / Metadata** (any tech stack, no Android build needed) vs **Android / Kotlin** (requires JDK 21 + Android SDK setup below).
+
+---
+
+## 2. Local Development Setup
 
 1. Install **JDK 21** (`JAVA_HOME` pointing to Java 21) and **Android Studio / Android SDK** with API 36/37 platforms and Build-Tools 36.1.0+.
 2. Set `sdk.dir=/path/to/Android/sdk` inside gitignored `local.properties` (Android Studio generates this automatically).
 3. Build and run static checks, license audit, and JVM unit tests:
    ```bash
-   ./gradlew detekt :app:licenseeAndroidRelease :benchmark:assembleBenchmark assembleDebug :app:testDebugUnitTest :core:i18n:test :core:catalog:test :core:security:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
+   ./gradlew detekt :app:licenseeAndroidRelease :benchmark:assembleBenchmark assembleDebug :app:testDebugUnitTest :core:i18n:test :core:catalog:test :core:security:testDebugUnitTest :core:storage:testDebugUnitTest :core:ui-workbench:testDebugUnitTest :engines:pure:test :engines:platform:testDebugUnitTest
    ```
 4. For instrumented UI & real ART PDF redaction tests, start an Android emulator (`API 26–36`) and run:
    ```bash
@@ -19,7 +36,7 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
 
 ---
 
-## 2. Non-Negotiable Architecture Rules
+## 3. Non-Negotiable Architecture Rules
 
 1. **Zero Network Permissions:**
    * Never add `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, telemetry SDKs, crash SDKs, or external HTTP clients to any module.
@@ -41,7 +58,7 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
 
 ---
 
-## 3. How to Add a New Tool (4 Steps)
+## 4. How to Add a New Tool (4 Steps)
 
 1. **Implement `ToolEngine<I, O>`:**
    * Choose `:engines:pure` (JVM-only) or `:engines:platform` (Android APIs).
@@ -56,16 +73,19 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
 
 ---
 
-## 4. UI & Design Guidelines
+## 5. UI & Design Guidelines
 
 * Reuse design tokens from `:core:designsystem` (`WrapKitTheme.colors`, `WrapKitTheme.typography`) — never hardcode bright neon colors or raw `AlertDialog` popups (use `TactileCard`, `TactileButton`, `WrapKitOverlayDialog`, `WrapKitSearchField`).
 * Test all UI changes across **Daylight Paper (Light)**, **Obsidian Studio (Dark)**, and **Pure AMOLED**, ensuring dynamic edge-to-edge inset readability and `>= 48dp` interactive touch targets.
 
 ---
 
-## 5. Pull Request Checklist
+## 6. Pull Request Checklist
 
+* [ ] Assigned to the linked issue first, with no other open assigned issues in this repository.
+* [ ] All sections of [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) filled out cleanly (`Closes #<issue>`, scope, verification evidence).
+* [ ] Diff is focused solely on the issue with clean, idiomatic code (no dead code or unrelated changes).
 * [ ] No `INTERNET` or broad storage permissions added (`NetworkIsolationManifestTest` passes).
 * [ ] Zero `android.*` / `androidx.*` imports in `:engines:pure`.
-* [ ] `detekt`, `:app:licenseeAndroidRelease`, all unit tests, `:app:lintVitalRelease`, `:benchmark:assembleBenchmark`, and `:app:assembleRelease` succeed cleanly.
+* [ ] `detekt`, `:app:licenseeAndroidRelease`, all unit tests, `:app:lintVitalRelease`, `:benchmark:assembleBenchmark`, and `:app:assembleRelease` succeed cleanly (for Kotlin/Android changes).
 * [ ] New UI screenshots attached for visual layout changes (Light + Dark).
