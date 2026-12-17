@@ -12,8 +12,8 @@ Thank you for helping improve WrapKit! Because WrapKit is a privacy-focused, off
    * You may hold **only one open assigned issue at a time** in this repository.
    * If another open issue is currently assigned to you, finish and merge your PR (or ask a maintainer to unassign you) before asking for a new issue.
    * Duplicate or unsolicited PRs opened for unassigned or already-assigned issues may be closed so another contributor's work is respected.
-3. **Fair Turnaround:**
-   * Please post a short progress update or draft PR within **5–7 days** of assignment. Stale claims without updates may be reassigned to keep issues moving for first-time contributors.
+3. **24-Hour PR Turnaround:**
+   * Once an issue is assigned to you, please open a draft or ready Pull Request within **1 day (24 hours)**. If no PR is raised within 24 hours, a maintainer may unassign the issue so other contributors can pick it up.
 4. **Code Quality & PR Format Bar:**
    * PRs are **reviewed directly against the linked issue's stated Acceptance Criteria**. Use the exact structure in [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md): link `Closes #<issue>`, summarize *what* changed and *why*, list the exact checks you ran, and attach **Light + Dark** screenshots for UI changes.
    * Keep PRs **minimal, readable, and strictly scoped** to the single issue — no unrelated file edits, duplicated helper logic, unrequested dependency additions, or unreviewed AI-generated bloat.
