@@ -61,82 +61,44 @@ A native Android offline utility suite (Kotlin + Jetpack Compose) bringing <stro
   aapt2 dump permissions WrapKit-v1.1.1.apk
   ```
 
-### Sideloading & Verification FAQ
+<details><summary>Sideloading & Verification FAQ</summary>
 
 **1. Which file should I download (`APK` vs. `AAB`), and how does Obtainium work?**
-* Releases (built from `v*.*.*` tags) publish three files: `WrapKit-<tag>.apk`, `WrapKit-<tag>.aab`, and `SHA256SUMS.txt` (currently `WrapKit-v1.1.1.apk`, `WrapKit-v1.1.1.aab`, and `SHA256SUMS.txt`).
-* Phones and tablets install the **`.apk`** directly (Android 8.0 / API 26+). The **`.aab`** is the Play Store bundle format and cannot be installed directly by tapping it.
-* For automatic updates, add `https://github.com/abhayguptas/wrapkit` in [Obtainium](https://obtainium.im/). Obtainium watches GitHub Releases for new `v*.*.*` tags and fetches the release `.apk`. Android only applies an in-place update when the new `.apk` is signed with the same key as the installed version; check updates against the fingerprint in [Download & Verify](#download--verify).
+* Releases (from `v*.*.*` tags) publish `WrapKit-<tag>.apk`, `WrapKit-<tag>.aab`, and `SHA256SUMS.txt` (currently `v1.1.1`). Phones and tablets install the **`.apk`** directly (Android 8.0 / API 26+); the **`.aab`** is the Play Store bundle format and isn't installed by tapping it.
+* For updates, add `https://github.com/abhayguptas/wrapkit` in [Obtainium](https://obtainium.im/) — it watches GitHub Releases for new `v*.*.*` tags and fetches the `.apk`. Android only updates in place when the new `.apk` uses the same signing key; verify updates against [Download & Verify](#download--verify).
 
 **2. What does `SHA256SUMS.txt` protect against vs. the signing certificate fingerprint?**
-* **`SHA256SUMS.txt`** lists SHA-256 hashes for both `WrapKit-<tag>.apk` and `WrapKit-<tag>.aab`. It catches corrupted, incomplete, or altered downloads relative to that checksum file, but does **not** prove who published the release on its own.
-* **The signing certificate fingerprint** in [Download & Verify](#download--verify) proves who published it (the same release signing key). `apksigner verify` checks that the APK signature is valid and unchanged after signing.
-* Check **both** before installing. Because `SHA256SUMS.txt` lists both files, a plain `sha256sum -c SHA256SUMS.txt` prints a missing-file error if you only downloaded one of them. Run the command for your OS (replace `WrapKit-v1.1.1.apk` with `WrapKit-v1.1.1.aab` or your release tag as needed):
+* **`SHA256SUMS.txt`** lists SHA-256 hashes for both the `.apk` and `.aab`. It catches corrupted, incomplete, or altered downloads relative to that file, not who published the release on its own.
+* **The signing certificate fingerprint** in [Download & Verify](#download--verify) proves who published it (same signing key), and `apksigner verify` confirms the APK signature is valid and unaltered.
+* Check both. Because `SHA256SUMS.txt` lists both files, plain `sha256sum -c SHA256SUMS.txt` errors if you only downloaded one (replace `WrapKit-v1.1.1.apk` with your file/tag as needed):
 
-*Linux (GNU `sha256sum`, skips files you didn't download):*
 ```bash
-sha256sum --ignore-missing -c SHA256SUMS.txt
+# Linux (GNU sha256sum, skips missing files)
+sha256sum -c --ignore-missing SHA256SUMS.txt
 ```
 
-*macOS (`shasum` lacks `--ignore-missing`, so filter to the file you downloaded):*
 ```bash
+# macOS (shasum lacks --ignore-missing)
 grep -F "WrapKit-v1.1.1.apk" SHA256SUMS.txt | shasum -a 256 -c -
 ```
 
-*Windows (PowerShell — compute the file hash and compare it with `SHA256SUMS.txt`; letter case doesn't matter):*
 ```powershell
+# Windows (PowerShell; letter case doesn't matter)
 Get-FileHash -Algorithm SHA256 WrapKit-v1.1.1.apk
-```
-```powershell
 Get-Content SHA256SUMS.txt
 ```
 
 **3. Which install prompts are normal, and when should I stop?**
-* **Normal when sideloading:**
-  * *"Install unknown apps"* — Android asks permission for your browser, file manager, or Obtainium to install APKs from outside Google Play.
-  * Play Protect *"unknown developer"* (or similar unverified-app) notice — expected for independently signed open-source apps distributed outside Google Play.
-* **Stop and do not install if:**
-  * Your file's checksum does not match `SHA256SUMS.txt`.
-  * `apksigner verify` fails (including if an APK is unsigned or has an invalid signature).
-  * The `SHA-256` certificate digest does **not** match the fingerprint in [Download & Verify](#download--verify) (compare the 64 hex characters ignoring colons and letter case).
-  * Unexpected network permissions (`INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`) or legacy storage permissions (`READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`) appear in `aapt2 dump permissions` output.
-  * Android rejects an update because of a signing conflict — do not uninstall your existing copy until you verify the new APK's fingerprint.
+* **Normal:** *"Install unknown apps"* (allowing your browser, file manager, or Obtainium to install APKs) and Play Protect *"unknown developer"* notices (expected for independently signed apps outside Google Play).
+* **Stop and do not install** if: the checksum mismatches `SHA256SUMS.txt`; `apksigner verify` fails (including unsigned APKs); the `SHA-256` digest doesn't match [Download & Verify](#download--verify) (compare the 64 hex characters ignoring colons and case); `aapt2 dump permissions` shows `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `READ_EXTERNAL_STORAGE`, or `WRITE_EXTERNAL_STORAGE`; or Android rejects an update for a signing conflict (don't uninstall first without verifying the new APK).
 
-**4. Where do `apksigner` and `aapt2` live, and what commands do I run?**
-* `apksigner` and `aapt2` live inside `<Android SDK>/build-tools/<version>/` (WrapKit uses `build-tools` `36.1.0+`; `jarsigner` comes with JDK 21). If they aren't on your `PATH`, call them by full path (replace `<version>` with your installed version folder, e.g. `36.1.0`, and `v1.1.1` with the tag you downloaded):
+**4. Where do `apksigner` and `aapt2` live?**
+* They live in `<Android SDK>/build-tools/<version>/` (WrapKit uses `36.1.0+`; `jarsigner` comes with JDK 21). If they aren't on `PATH`, prefix the three commands above in [Download & Verify](#download--verify) with your OS path (replace `<version>`, e.g. `36.1.0`):
+  * **Linux:** `~/Android/Sdk/build-tools/<version>/` (or `$ANDROID_HOME/build-tools/<version>/`)
+  * **macOS:** `~/Library/Android/sdk/build-tools/<version>/` (or `$ANDROID_HOME/build-tools/<version>/`)
+  * **Windows (PowerShell):** `& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat"` and `aapt2.exe` (or `$env:ANDROID_HOME\build-tools\<version>\`); checksum uses the PowerShell commands in Q2.
 
-*Linux (`~/Android/Sdk/build-tools/<version>/` or `$ANDROID_HOME/build-tools/<version>/`):*
-```bash
-~/Android/Sdk/build-tools/<version>/apksigner verify --verbose --print-certs WrapKit-v1.1.1.apk
-```
-```bash
-jarsigner -verify -verbose -certs WrapKit-v1.1.1.aab
-```
-```bash
-~/Android/Sdk/build-tools/<version>/aapt2 dump permissions WrapKit-v1.1.1.apk
-```
-
-*macOS (`~/Library/Android/sdk/build-tools/<version>/` or `$ANDROID_HOME/build-tools/<version>/`):*
-```bash
-~/Library/Android/sdk/build-tools/<version>/apksigner verify --verbose --print-certs WrapKit-v1.1.1.apk
-```
-```bash
-jarsigner -verify -verbose -certs WrapKit-v1.1.1.aab
-```
-```bash
-~/Library/Android/sdk/build-tools/<version>/aapt2 dump permissions WrapKit-v1.1.1.apk
-```
-
-*Windows (PowerShell — `%LOCALAPPDATA%\Android\Sdk\build-tools\<version>\` or `$env:ANDROID_HOME\build-tools\<version>\`):*
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat" verify --verbose --print-certs WrapKit-v1.1.1.apk
-```
-```powershell
-jarsigner -verify -verbose -certs WrapKit-v1.1.1.aab
-```
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\aapt2.exe" dump permissions WrapKit-v1.1.1.apk
-```
+</details>
 
 ---
 
