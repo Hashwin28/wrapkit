@@ -1,6 +1,7 @@
 package dev.wrapkit.core.workbench
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -74,12 +75,14 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -103,15 +106,15 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -145,7 +148,6 @@ import dev.wrapkit.core.storage.WrapKitStorageRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.concurrent.Executors
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -170,11 +172,10 @@ fun ToolWorkbenchScreen(
     val def = engine.definition
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val haptic = LocalHapticFeedback.current
-
     val coordinator = remember(def.id) {
         ToolExecutionCoordinator(workspaceManager, storageRepository, scope)
     }
@@ -411,13 +412,18 @@ fun ToolWorkbenchScreen(
                         coordinator.runTool(engine, ToolInput.Text(scanned))
                     },
                     onCopyText = { text ->
-                        clipboard.setText(AnnotatedString(text))
-                        Toast.makeText(
-                            context,
-                            strings.text("workbench.copied_toast"),
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        scope.launch {
+                            clipboard.setClipEntry(
+                                ClipEntry(ClipData.newPlainText("copied_text", text))
+                            )
+                            Toast.makeText(
+                                context,
+                                strings.text("workbench.copied_toast"),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
                     },
+
                     onSwapOutputToInput = { text ->
                         history.push(text)
                         textValue = text
@@ -520,13 +526,18 @@ fun ToolWorkbenchScreen(
                     coordinator.runTool(engine, ToolInput.Text(scanned))
                 },
                 onCopyText = { text ->
-                    clipboard.setText(AnnotatedString(text))
-                    Toast.makeText(
-                        context,
-                        strings.text("workbench.copied_toast"),
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    scope.launch {
+                        clipboard.setClipEntry(
+                            ClipEntry(ClipData.newPlainText("copied_text", text))
+                        )
+                        Toast.makeText(
+                            context,
+                            strings.text("workbench.copied_toast"),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
                 },
+
                 onSwapOutputToInput = { text ->
                     history.push(text)
                     textValue = text
@@ -541,7 +552,8 @@ fun ToolWorkbenchScreen(
     if (showOptionsSheet && def.options.isNotEmpty()) {
         ModalBottomSheet(
             onDismissRequest = { showOptionsSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(
+                SheetValue.Hidden, SheetValue.Expanded)),
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             containerColor = colors.paper,
             dragHandle = { WrapKitSheetDragHandle() },
@@ -762,17 +774,17 @@ private fun WorkbenchPrimaryColumn(
                                 if (def.acceptsMultipleFiles && selectedFiles.size > 1) {
                                     if (idx > 0) {
                                         IconButton(onClick = { onMoveFile(idx, idx - 1) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move up", tint = colors.ink)
+                                            Icon(Icons.Rounded.ArrowUpward, contentDescription = strings.text("cd.move_up"), tint = colors.ink)
                                         }
                                     }
                                     if (idx < selectedFiles.lastIndex) {
                                         IconButton(onClick = { onMoveFile(idx, idx + 1) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move down", tint = colors.ink)
+                                            Icon(Icons.Rounded.ArrowDownward, contentDescription = strings.text("cd.move_down"), tint = colors.ink)
                                         }
                                     }
                                 }
                                 IconButton(onClick = { onRemoveFile(idx) }, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Remove file", tint = colors.inkMuted)
+                                    Icon(Icons.Rounded.Close, contentDescription = strings.text("cd.remove_file"), tint = colors.inkMuted)
                                 }
                             }
                         }
@@ -798,7 +810,7 @@ private fun WorkbenchPrimaryColumn(
                         ) {
                             Text("INPUT A (ORIGINAL)", style = WrapKitTheme.typography.monoTag, color = colors.inkMuted)
                             IconButton(onClick = onSwapDiffInputs, modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
-                                Icon(Icons.Rounded.SwapVert, contentDescription = "Swap A and B", tint = colors.ink)
+                                Icon(Icons.Rounded.SwapVert, contentDescription = strings.text("cd.swap_a_b"), tint = colors.ink)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -903,7 +915,7 @@ private fun WorkbenchPrimaryColumn(
                     ) {
                         Text(running.statusMessage, style = WrapKitTheme.typography.bodyMedium, color = colors.ink)
                         IconButton(onClick = onCancel, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Cancel", tint = colors.danger)
+                            Icon(Icons.Rounded.Close, contentDescription = strings.text("workbench.cancel"), tint = colors.danger)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -1023,6 +1035,7 @@ private fun WorkbenchOutputView(
     onShareArtifact: (GeneratedArtifact) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     when (output) {
         is ToolOutput.TextResult -> {
             TactileCard {
@@ -1039,11 +1052,11 @@ private fun WorkbenchOutputView(
                     Row {
                         if (supportsSwap) {
                             IconButton(onClick = { onSwapToInput(output.primaryText) }, modifier = Modifier.size(40.dp)) {
-                                Icon(Icons.Rounded.SwapVert, contentDescription = "Move output to input", tint = colors.ink)
+                                Icon(Icons.Rounded.SwapVert, contentDescription = strings.text("cd.move_output_to_input"), tint = colors.ink)
                             }
                         }
                         IconButton(onClick = { onCopyText(output.primaryText) }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy output", tint = colors.ink)
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("cd.copy_output"), tint = colors.ink)
                         }
                     }
                 }
@@ -1097,7 +1110,7 @@ private fun WorkbenchOutputView(
                 ) {
                     Text(output.title, style = WrapKitTheme.typography.titleMedium, color = colors.ink)
                     IconButton(onClick = { onCopyText(output.rawSummaryText) }) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy summary", tint = colors.ink)
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("cd.copy_summary"), tint = colors.ink)
                     }
                 }
                 output.sections.forEach { section ->
@@ -1169,6 +1182,7 @@ private fun CsvDataStudioOutput(
     onCopyText: (String) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     var filterQuery by remember { mutableStateOf("") }
     var sortCol by remember { mutableStateOf<Int?>(null) }
     var sortAsc by remember { mutableStateOf(true) }
@@ -1203,7 +1217,7 @@ private fun CsvDataStudioOutput(
                     onCopyText(txt)
                 },
             ) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy visible CSV", tint = colors.ink)
+                Icon(Icons.Rounded.ContentCopy, contentDescription = strings.text("cd.copy_visible_csv"), tint = colors.ink)
             }
         }
         if (table.columnProfiles.isNotEmpty()) {
@@ -1287,6 +1301,7 @@ private fun ImagePreviewCanvasOutput(
     onShareArtifact: (GeneratedArtifact) -> Unit,
 ) {
     val colors = WrapKitTheme.colors
+    val strings = WrapKitTheme.strings
     var bitmap by remember(preview.artifact.file.absolutePath) { mutableStateOf<Bitmap?>(null) }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
@@ -1339,7 +1354,7 @@ private fun ImagePreviewCanvasOutput(
             if (bmp != null) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Processed image preview",
+                    contentDescription = strings.text("cd.processed_image_preview"),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxSize()
@@ -1551,25 +1566,40 @@ private fun OptionsControlList(
                 }
                 is ToolOptionSpec.IntSlider -> {
                     val current = (values[spec.key]?.toIntOrNull() ?: spec.defaultValue).coerceIn(spec.min, spec.max)
+
                     Column {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(optLabel, style = WrapKitTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = colors.ink)
                             TagPill("$current${spec.unit}")
                         }
+                        val sliderState = remember(toolId, spec.key) {
+                            SliderState(
+                                value = current.toFloat(),
+                                trackRange = spec.min.toFloat()..spec.max.toFloat(),
+                            )
+                        }
+
+                        LaunchedEffect(current) {
+                            if (sliderState.value != current.toFloat()) {
+                                sliderState.value = current.toFloat()
+                            }
+                        }
+
                         Slider(
-                            value = current.toFloat(),
+                            state = sliderState,
                             onValueChange = { raw ->
                                 val stepped = ((raw / spec.step).toInt() * spec.step).coerceIn(spec.min, spec.max)
+                                sliderState.value = stepped.toFloat()
                                 values[spec.key] = stepped.toString()
                             },
                             onValueChangeFinished = {
                                 onOptionChanged(spec.key, values[spec.key] ?: current.toString())
                             },
-                            valueRange = spec.min.toFloat()..spec.max.toFloat(),
-                            colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent),
+                            colors = SliderDefaults.colors(thumbColor = colors.ink, activeTrackColor = colors.accent)
                         )
                     }
                 }
+
                 is ToolOptionSpec.TextField -> {
                     val current = values[spec.key] ?: spec.defaultValue
                     val optPh = strings.optionPlaceholder(toolId, spec.key, spec.placeholder)

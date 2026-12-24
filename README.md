@@ -115,7 +115,7 @@ First time contributing to open source or raising your first PR? WrapKit maintai
 1. **Comment with your proposed approach:** Before coding, comment on the issue explaining how you plan to solve it.
 2. **Wait for maintainer assignment:** Requests are reviewed before assigning an issue — avoid opening unsolicited PRs silently.
 3. **One open issue per contributor:** Hold only **one open assigned issue** at a time in this repository.
-4. **5–7 day progress cadence:** Post a short progress update or draft PR within **5–7 days** so issues stay active and fair for everyone.
+4. **24-hour PR turnaround:** Once assigned, please raise a draft or ready PR within **1 day (24 hours)**; otherwise the issue may be unassigned so another contributor can pick it up.
 5. **Reviewed against Acceptance Criteria:** PRs are evaluated directly against the issue's stated Acceptance Criteria and must follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) (with Light + Dark screenshots for visual changes).
 
 For security disclosures see [SECURITY.md](SECURITY.md), and for community expectations see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
